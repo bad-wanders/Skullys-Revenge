@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Skully Revenge — Bad Company</title>
+<style>
+  :root {
+    --hud-h: 56px;
+    --ctrl-h: 132px;
+    --red: #e62424;
+    --red-bright: #ff4747;
+    --bg-dark: #0a0c0e;
+    --panel: #14181d;
+    --border: #2a313a;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-dark);
+    color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    touch-action: none;
+  }
+
+  /* ===== TOP HUD BAR (56px fixed) ===== */
+  #hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--hud-h);
+    background: linear-gradient(180deg, #161a20 0%, #0e1115 100%);
+    border-bottom: 2px solid var(--red);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    gap: 6px;
+    z-index: 20;
+  }
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .hud-logo {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .hp-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 78px;
+  }
+  .hp-label {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: #fca5a5;
+    display: flex;
+    justify-content: space-between;
+  }
+  .hp-bar {
+    width: 100%;
+    height: 8px;
+    background: #2b1414;
+    border: 1px solid #592020;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .hp-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #b91c1c, #ff4747);
+    transition: width 0.12s ease;
+  }
+
+  .hud-mid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    flex: 1;
+  }
+  .weapon-line {
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+  .ammo-line {
+    font-size: 10px;
+    color: #facc15;
+    font-weight: 700;
+  }
+  .arsenal-strip {
+    display: flex;
+    gap: 2px;
+    margin-top: 2px;
+  }
+  .gun-dot {
+    width: 14px;
+    height: 5px;
+    border-radius: 2px;
+    background: #262c34;
+    border: 1px solid #3c444f;
+  }
+  .gun-dot.owned { background: #64748b; border-color: #94a3b8; }
+  .gun-dot.active { background: var(--red-bright); border-color: #fff; }
+
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .stat-box {
+    text-align: right;
+    line-height: 1.05;
+  }
+  .stat-lbl {
+    font-size: 8px;
+    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .stat-val {
+    font-size: 12px;
+    font-weight: 900;
+    color: #fff;
+  }
+  .stat
