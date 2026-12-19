@@ -1,656 +1,467 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Skully Revenge — Bad Company Gaming Community</title>
-<style>
-  :root {
-    --ink: #0b0b0c;
-    --paper: #f2e8cf;
-    --paper-dark: #dfd1ad;
-    --olive: #4b5d33;
-    --amber: #f59e0b;
-    --yellow: #facc15;
-    --red: #dc2626;
-    --red-dark: #991b1b;
-    --green: #16a34a;
-    --blue: #2563eb;
-  }
-
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    background: #0e0c0a;
-    background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px);
-    background-size: 12px 12px;
-    color: var(--paper);
-    font-family: 'Impact', 'Arial Black', 'Trebuchet MS', sans-serif;
-    overflow: hidden;
-    touch-action: none;
-  }
-
-  #app {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    height: 100dvh;
-    max-width: 1180px;
-    margin: 0 auto;
-    background: #141210;
-    border-left: 4px solid var(--ink);
-    border-right: 4px solid var(--ink);
-  }
-
-  /* ===== COMIC HUD BAR ===== */
-  #hud {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 6px 10px;
-    background: linear-gradient(180deg, #2d261f 0%, #1a1612 100%);
-    background-image: radial-gradient(rgba(0,0,0,0.35) 1.2px, transparent 1.2px);
-    background-size: 8px 8px;
-    border-bottom: 4px solid var(--ink);
-    box-shadow: 0 4px 0 var(--red);
-    z-index: 12;
-  }
-
-  .hud-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-
-  .badge-skull {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: #12100e;
-    border: 3px solid var(--ink);
-    box-shadow: 0 0 0 2px var(--red), 3px 3px 0 var(--ink);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .comic-stat-box {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 78px;
-    max-width: 128px;
-    background: #141210;
-    border: 2.5px solid var(--ink);
-    padding: 3px 6px;
-    transform: skewX(-6deg);
-    box-shadow: 3px 3px 0 var(--ink);
-  }
-  .comic-stat-box > * { transform: skewX(6deg); }
-
-  .hp-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
-    letter-spacing: 0.6px;
-    color: var(--paper);
-    font-family: 'Arial Black', sans-serif;
-  }
-
-  .hp-track {
-    height: 10px;
-    background: #0a0908;
-    border: 2px solid var(--ink);
-    overflow: hidden;
-  }
-
-  #hp-fill {
-    height: 100%;
-    width: 100%;
-    background: linear-gradient(90deg, #dc2626 0%, #f59e0b 100%);
-    transition: width 0.1s linear;
-  }
-
-  #armor-wrap { display: none; }
-  #armor-wrap.show { display: flex; }
-  #armor-fill {
-    height: 100%;
-    width: 100%;
-    background: linear-gradient(90deg, #16a34a 0%, #a3e635 100%);
-    transition: width 0.1s linear;
-  }
-
-  .hud-center {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    min-width: 0;
-    background: var(--paper);
-    color: var(--ink);
-    border: 3px solid var(--ink);
-    padding: 2px 10px;
-    transform: skewX(-6deg);
-    box-shadow: 3px 3px 0 var(--ink);
-  }
-  .hud-center > * { transform: skewX(6deg); }
-
-  #weapon-name {
-    font-size: 12px;
-    letter-spacing: 0.8px;
-    white-space: nowrap;
-  }
-
-  #weapon-ammo {
-    font-family: 'Arial Black', sans-serif;
-    font-size: 9.5px;
-    color: var(--red-dark);
-    white-space: nowrap;
-  }
-
-  #weapon-strip {
-    display: flex;
-    gap: 3px;
-    margin-top: 2px;
-  }
-
-  .w-pip {
-    width: 11px;
-    height: 5px;
-    background: #b8aa88;
-    border: 1.5px solid var(--ink);
-  }
-  .w-pip.unlocked { background: #57534e; }
-  .w-pip.active { background: var(--red); }
-
-  .hud-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-
-  .score-box {
-    display: flex;
-    gap: 8px;
-    text-align: right;
-    background: #141210;
-    border: 2.5px solid var(--ink);
-    padding: 3px 8px;
-    transform: skewX(-6deg);
-    box-shadow: 3px 3px 0 var(--ink);
-  }
-  .score-box > div { transform: skewX(6deg); line-height: 1.05; }
-  .score-box span {
-    display: block;
-    font-family: 'Arial Black', sans-serif;
-    font-size: 8px;
-    color: #a8a29e;
-  }
-  .score-box strong {
-    font-size: 13px;
-    color: var(--paper);
-    letter-spacing: 0.5px;
-  }
-  #hud-best { color: var(--yellow); }
-  #hud-foes.clear { color: #4ade80; }
-
-  #btn-mute {
-    background: var(--yellow);
-    color: var(--ink);
-    border: 3px solid var(--ink);
-    padding: 5px 8px;
-    font-family: 'Arial Black', sans-serif;
-    font-size: 10px;
-    cursor: pointer;
-    touch-action: manipulation;
-    box-shadow: 3px 3px 0 var(--ink);
-    transform: skewX(-6deg);
-  }
-  #btn-mute:active { transform: skewX(-6deg) translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
-
-  /* ===== STAGE ===== */
-  #stage {
-    position: relative;
-    flex: 1 1 auto;
-    min-height: 0;
-    background: #1b2228;
-    border-top: 2px solid var(--ink);
-    border-bottom: 4px solid var(--ink);
-    overflow: hidden;
-  }
-
-  #gameCanvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  #cover-badge, #vehicle-badge {
-    position: absolute;
-    top: 10px;
-    border: 3px solid var(--ink);
-    padding: 3px 10px;
-    font-family: 'Arial Black', sans-serif;
-    font-size: 10.5px;
-    letter-spacing: 0.8px;
-    box-shadow: 3px 3px 0 var(--ink);
-    transform: skewX(-8deg);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.12s;
-    z-index: 6;
-  }
-  #cover-badge { left: 12px; background: var(--green); color: #fff; }
-  #vehicle-badge { right: 12px; background: var(--yellow); color: var(--ink); }
-  #cover-badge.show, #vehicle-badge.show { opacity: 1; }
-
-  #sector-banner {
-    position: absolute;
-    top: 15%;
-    left: 50%;
-    transform: translate(-50%, -8px) skewX(-6deg) scale(0.94);
-    background: var(--paper);
-    color: var(--ink);
-    border: 4px solid var(--ink);
-    padding: 10px 20px;
-    text-align: center;
-    box-shadow: 6px 6px 0 var(--red), 10px 10px 0 var(--ink);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s, transform 0.2s;
-    z-index: 8;
-    max-width: 92%;
-  }
-  #sector-banner.show { opacity: 1; transform: translate(-50%, 0) skewX(-6deg) scale(1); }
-  #sb-title { font-size: clamp(16px, 4vw, 25px); letter-spacing: 1px; color: var(--ink); }
-  #sb-sub {
-    margin-top: 3px;
-    font-family: 'Arial Black', sans-serif;
-    font-size: clamp(9.5px, 2.2vw, 11.5px);
-    color: var(--red-dark);
-    letter-spacing: 0.6px;
-  }
-
-  /* ===== COMIC TITLE, GAMEOVER & CLEAR OVERLAYS ===== */
-  .overlay {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-    background:
-      radial-gradient(rgba(0,0,0,0.45) 1.6px, transparent 1.6px),
-      radial-gradient(circle at center, rgba(46, 33, 24, 0.84) 0%, rgba(10, 9, 8, 0.96) 100%);
-    background-size: 10px 10px, 100% 100%;
-    z-index: 20;
-    text-align: center;
-  }
-  .overlay.hidden {
-    display: none !important;
-    pointer-events: none !important;
-  }
-
-  .comic-card {
-    background: var(--paper);
-    color: var(--ink);
-    border: 5px solid var(--ink);
-    box-shadow: 8px 8px 0 var(--red), 13px 13px 0 var(--ink);
-    padding: 14px 18px;
-    max-width: 780px;
-    width: 96%;
-    position: relative;
-    background-image: radial-gradient(rgba(11,11,12,0.06) 1.2px, transparent 1.2px);
-    background-size: 8px 8px;
-  }
-
-  .brand-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    background: var(--ink);
-    color: var(--yellow);
-    border: 3px solid var(--ink);
-    padding: 4px 12px;
-    font-family: 'Arial Black', sans-serif;
-    font-size: 10px;
-    letter-spacing: 1.2px;
-    transform: skewX(-8deg);
-    box-shadow: 3px 3px 0 var(--red);
-    margin-bottom: 6px;
-  }
-
-  .title-logo {
-    margin: 2px 0 4px;
-    font-size: clamp(32px, 7.6vw, 56px);
-    line-height: 0.92;
-    letter-spacing: 2px;
-    color: var(--yellow);
-    text-transform: uppercase;
-    -webkit-text-stroke: 2.5px var(--ink);
-    text-shadow: 4px 4px 0 var(--red), 7px 7px 0 var(--ink);
-  }
-
-  .title-sub {
-    margin: 6px auto 8px;
-    font-family: 'Arial Black', sans-serif;
-    font-size: clamp(10px, 2.1vw, 12px);
-    color: #292524;
-    max-width: 580px;
-    line-height: 1.3;
-  }
-
-  .best-tag {
-    display: inline-block;
-    background: var(--ink);
-    color: var(--yellow);
-    font-family: 'Arial Black', sans-serif;
-    font-size: 11px;
-    letter-spacing: 0.8px;
-    padding: 3px 12px;
-    margin-bottom: 10px;
-    transform: skewX(-6deg);
-    box-shadow: 3px 3px 0 var(--amber);
-  }
-
-  .deploy-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-
-  .sec-toggle {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 5px;
-    background: var(--ink);
-    padding: 5px;
-    border: 3px solid var(--ink);
-    box-shadow: 4px 4px 0 rgba(0,0,0,0.45);
-  }
-
-  .sec-btn {
-    background: #2f2a24;
-    color: var(--paper);
-    border: 2.5px solid var(--ink);
-    padding: 6px 9px;
-    font-family: 'Arial Black', sans-serif;
-    font-size: 9.5px;
-    letter-spacing: 0.3px;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: transform 0.08s, background 0.08s;
-  }
-  .sec-btn.active {
-    background: var(--yellow);
-    color: var(--ink);
-    box-shadow: inset 0 -2px 0 #b45309;
-  }
-  .sec-btn:active { transform: translateY(1px); }
-
-  .btn-primary {
-    background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
-    color: #fff;
-    border: 4px solid var(--ink);
-    padding: 10px 28px;
-    font-family: 'Impact', 'Arial Black', sans-serif;
-    font-size: 20px;
-    letter-spacing: 1.8px;
-    cursor: pointer;
-    touch-action: manipulation;
-    transform: skewX(-6deg);
-    box-shadow: 5px 5px 0 var(--ink);
-    text-shadow: 2px 2px 0 var(--ink);
-  }
-  .btn-primary:active {
-    transform: skewX(-6deg) translate(3px, 3px);
-    box-shadow: 2px 2px 0 var(--ink);
-  }
-
-  .controls-hint {
-    font-family: 'Arial Black', sans-serif;
-    font-size: 9.5px;
-    color: #44403c;
-    line-height: 1.35;
-  }
-  .controls-hint b { color: var(--red-dark); }
-
-  .kia-stats {
-    display: flex;
-    justify-content: center;
-    gap: 14px;
-    margin: 12px auto 16px;
-    background: var(--ink);
-    color: var(--paper);
-    border: 3px solid var(--ink);
-    padding: 10px 18px;
-    max-width: 520px;
-    flex-wrap: wrap;
-    transform: skewX(-6deg);
-    box-shadow: 4px 4px 0 var(--red);
-  }
-  .kia-stats > div { transform: skewX(6deg); }
-  .kia-stats span { display: block; font-family: 'Arial Black', sans-serif; font-size: 9px; color: #a8a29e; }
-  .kia-stats strong { font-size: 20px; color: var(--yellow); }
-
-  /* ===== TOUCH CONTROLS ===== */
-  #controls {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
-    background: linear-gradient(180deg, #241f1a 0%, #120f0c 100%);
-    border-top: 4px solid var(--ink);
-    z-index: 12;
-  }
-
-  .ctrl-left, .ctrl-right-col { display: flex; align-items: flex-end; gap: 6px; }
-  .ctrl-right-col { flex-direction: column; }
-  .ctrl-row { display: flex; gap: 6px; }
-
-  .tbtn {
-    border: 3px solid var(--ink);
-    font-family: 'Impact', 'Arial Black', sans-serif;
-    letter-spacing: 0.6px;
-    color: var(--ink);
-    background: var(--paper);
-    box-shadow: 0 4px 0 var(--ink);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    touch-action: none;
-  }
-  .tbtn.pressed, .tbtn:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 var(--ink);
-    filter: brightness(1.08);
-  }
-
-  .btn-move { width: 58px; height: 52px; font-size: 20px; background: var(--paper); }
-  .btn-duck { width: 56px; height: 44px; font-size: 12px; background: var(--paper-dark); }
-  .btn-util { height: 34px; min-width: 50px; padding: 0 8px; font-size: 11px; background: #44403c; color: var(--paper); }
-  .btn-frag { background: #3f6212; color: #fff; }
-  .btn-jump { width: 68px; height: 54px; background: var(--blue); color: #fff; font-size: 14px; }
-  .btn-fire { width: 82px; height: 58px; background: var(--red); color: #fff; font-size: 17px; }
-
-  @media (min-width: 820px) {
-    .btn-move { width: 64px; height: 54px; }
-    .btn-jump { width: 78px; height: 56px; }
-    .btn-fire { width: 96px; height: 60px; }
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SKULLY REVENGE — Bad Company Gaming Community</title>
+  <style>
+    :root {
+      --ink: #0b0b0c;
+      --paper: #f3ead3;
+      --olive: #4b5d34;
+      --khaki: #c2b280;
+      --blood: #c92a2a;
+      --amber: #f59f00;
+      --slate: #2b2d30;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #141517;
+      font-family: "Impact", "Arial Black", "Trebuchet MS", sans-serif;
+      color: var(--ink);
+      touch-action: none;
+    }
+    #gameWrap {
+      position: relative; width: 100vw; height: 100vh; overflow: hidden;
+      background: #1d1f21;
+    }
+    canvas {
+      display: block; width: 100%; height: 100%;
+      image-rendering: auto;
+    }
+    /* COMIC HUD */
+    #hud {
+      position: absolute; top: 8px; left: 8px; right: 8px;
+      display: none; justify-content: space-between; align-items: flex-start;
+      pointer-events: none; z-index: 10; gap: 6px; flex-wrap: wrap;
+    }
+    .hud-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .comic-card {
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 4px 9px;
+      transform: skewX(-6deg);
+      font-size: 13px; letter-spacing: 0.5px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .comic-card > * { transform: skewX(6deg); }
+    .hp-wrap {
+      width: 96px; height: 13px; background: #222;
+      border: 2px solid var(--ink); position: relative; overflow: hidden;
+    }
+    .hp-fill { height: 100%; background: #d9480f; width: 100%; transition: width 0.08s linear; }
+    .sh-fill { height: 100%; background: #5c940d; width: 100%; transition: width 0.08s linear; }
+    #muteBtn {
+      pointer-events: auto; cursor: pointer;
+      background: var(--amber); color: var(--ink);
+      border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+      padding: 4px 8px; font-weight: 900; font-size: 12px;
+      transform: skewX(-6deg);
+    }
+    #muteBtn:active { transform: skewX(-6deg) translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    /* OVERLAYS */
+    .overlay {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(11,11,12,0.72);
+      z-index: 30; padding: 12px;
+    }
+    .panel {
+      background: var(--paper);
+      border: 5px solid var(--ink);
+      box-shadow: 10px 10px 0 var(--ink);
+      max-width: 580px; width: 100%;
+      padding: 18px 20px; text-align: center;
+      background-image: radial-gradient(rgba(11,11,12,0.12) 1px, transparent 1px);
+      background-size: 10px 10px;
+    }
+    .title {
+      font-size: clamp(32px, 7vw, 52px);
+      line-height: 0.95; letter-spacing: 2px;
+      color: var(--blood);
+      text-shadow: 3px 3px 0 var(--ink), -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink);
+      margin: 0 0 4px 0;
+    }
+    .subtitle {
+      font-size: 13px; letter-spacing: 1.5px; background: var(--ink); color: var(--amber);
+      display: inline-block; padding: 3px 10px; margin-bottom: 12px;
+      transform: skewX(-6deg);
+    }
+    .sector-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      margin: 10px 0 14px 0;
+    }
+    .sec-btn {
+      background: #dfd3b4; color: var(--ink);
+      border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+      padding: 7px 4px; font-weight: 900; font-size: 11px;
+      cursor: pointer; text-transform: uppercase;
+      font-family: inherit;
+    }
+    .sec-btn.active { background: var(--amber); }
+    .big-btn {
+      background: var(--blood); color: #fff;
+      border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink);
+      padding: 11px 28px; font-size: 22px; font-weight: 900;
+      letter-spacing: 1.5px; cursor: pointer; font-family: inherit;
+      transform: skewX(-5deg);
+    }
+    .big-btn:active { transform: skewX(-5deg) translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
+    .controls-hint {
+      font-family: "Trebuchet MS", sans-serif; font-weight: 700;
+      font-size: 11px; margin-top: 10px; color: #222;
+    }
+    /* MOBILE TOUCH CONTROLS */
+    #touchControls {
+      position: absolute; bottom: 10px; left: 10px; right: 10px;
+      display: none; justify-content: space-between; align-items: flex-end;
+      pointer-events: none; z-index: 20;
+    }
+    .pad-group { display: flex; gap: 8px; pointer-events: auto; align-items: center; }
+    .t-btn {
+      width: 58px; height: 58px;
+      background: rgba(243,234,211,0.86);
+      border: 4px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      border-radius: 10px;
+      font-weight: 900; font-size: 13px; color: var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      touch-action: none;
+    }
+    .t-btn.fire { background: rgba(201,42,42,0.9); color: #fff; width: 68px; height: 68px; border-radius: 50%; }
+    .t-btn.jump { background: rgba(245,159,0,0.9); }
+    .t-btn.use { background: rgba(92,148,13,0.92); color: #fff; width: 54px; height: 54px; font-size: 11px; }
+    .t-btn.pressed { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .stat-row {
+      display: flex; justify-content: space-between; border-bottom: 2px dashed rgba(11,11,12,0.25);
+      padding: 4px 0; font-size: 15px;
+    }
+    .rank-badge {
+      display: inline-block; background: var(--amber); color: var(--ink);
+      border: 4px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+      font-size: 36px; width: 58px; height: 58px; line-height: 50px;
+      margin: 6px auto 8px auto;
+    }
+  </style>
 </head>
 <body>
-<div id="app">
-  <header id="hud">
-    <div class="hud-left">
-      <div class="badge-skull" aria-hidden="true">
-        <svg viewBox="0 0 32 32" width="26" height="26">
-          <path d="M7 25 L25 7 M25 25 L7 7" stroke="#f2e8cf" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="16" cy="14" r="7.5" fill="#f2e8cf" stroke="#0b0b0c" stroke-width="2.4"/>
-          <rect x="12.5" y="18" width="7" height="5" rx="1" fill="#f2e8cf" stroke="#0b0b0c" stroke-width="2"/>
-          <circle cx="13.2" cy="13.8" r="2.1" fill="#dc2626"/>
-          <circle cx="18.8" cy="13.8" r="2.1" fill="#0b0b0c"/>
-        </svg>
-      </div>
-      <div class="comic-stat-box">
-        <div class="hp-label"><span>HP</span><span id="hp-val">100</span></div>
-        <div class="hp-track"><div id="hp-fill"></div></div>
-      </div>
-      <div class="comic-stat-box" id="armor-wrap">
-        <div class="hp-label"><span>ARMOR</span><span id="armor-val">240</span></div>
-        <div class="hp-track"><div id="armor-fill"></div></div>
-      </div>
+<div id="gameWrap">
+  <canvas id="c"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-group">
+      <div class="comic-card"><span>SEC</span><strong id="hudSec">1</strong></div>
+      <div class="comic-card"><span>HP</span><div class="hp-wrap"><div class="hp-fill" id="hpFill"></div></div></div>
+      <div class="comic-card" id="shHudCard" style="display:none;"><span>TANK</span><div class="hp-wrap"><div class="sh-fill" id="shFill"></div></div></div>
+      <div class="comic-card"><span id="hudWep">GARAND</span><strong id="hudAmmo">INF</strong></div>
     </div>
-
-    <div class="hud-center">
-      <div id="weapon-name">M1 GARAND</div>
-      <div id="weapon-ammo">8/8 (∞) • GRD:3</div>
-      <div id="weapon-strip"></div>
+    <div class="hud-group">
+      <div class="comic-card"><span>FOES</span><strong id="hudFoes" style="color:#c92a2a;">0</strong></div>
+      <div class="comic-card"><span>TIME</span><strong id="hudTime">00:00</strong></div>
+      <div class="comic-card"><span>SCORE</span><strong id="hudScore">0</strong></div>
+      <button id="muteBtn" type="button">♪ ON</button>
     </div>
+  </div>
 
-    <div class="hud-right">
-      <div class="score-box">
-        <div><span>SEC</span><strong id="hud-sec">1</strong></div>
-        <div><span>FOES</span><strong id="hud-foes">0</strong></div>
-        <div><span>TIME</span><strong id="hud-time">00:00</strong></div>
-        <div><span>SCORE</span><strong id="hud-score">0</strong></div>
-        <div><span>BEST</span><strong id="hud-best">0</strong></div>
+  <!-- START / DEPLOY OVERLAY -->
+  <div id="startOverlay" class="overlay">
+    <div class="panel">
+      <div class="title">SKULLY REVENGE</div>
+      <div class="subtitle">BAD COMPANY GAMING COMMUNITY</div>
+      <div style="font-size:12px; font-weight:900; margin-bottom:4px;">SELECT DEPLOYMENT SECTOR</div>
+      <div class="sector-grid" id="sectorGrid">
+        <button type="button" class="sec-btn active" data-sec="1">SEC 1: BEACH</button>
+        <button type="button" class="sec-btn" data-sec="2">SEC 2: TRENCH</button>
+        <button type="button" class="sec-btn" data-sec="3">SEC 3: VILLAGE</button>
+        <button type="button" class="sec-btn" data-sec="4">SEC 4: BOCAGE</button>
+        <button type="button" class="sec-btn" data-sec="5">SEC 5: AIRFIELD</button>
+        <button type="button" class="sec-btn" data-sec="6">SEC 6: TANK</button>
       </div>
-      <button id="btn-mute" type="button">♪ ON</button>
-    </div>
-  </header>
-
-  <main id="stage">
-    <canvas id="gameCanvas"></canvas>
-    <div id="cover-badge">IN COVER</div>
-    <div id="vehicle-badge">AA TURRET • DUCK TO EXIT</div>
-    <div id="sector-banner">
-      <div id="sb-title">SECTOR 1 — D-DAY BEACH</div>
-      <div id="sb-sub">CLEAR ALL ENEMIES TO ADVANCE</div>
-    </div>
-
-    <div id="title-overlay" class="overlay">
-      <div class="comic-card">
-        <div class="brand-pill">
-          <svg viewBox="0 0 24 24" width="16" height="16">
-            <circle cx="12" cy="11" r="7" fill="#f2e8cf" stroke="#0b0b0c" stroke-width="2"/>
-            <rect x="9" y="15" width="6" height="4" rx="1" fill="#f2e8cf" stroke="#0b0b0c" stroke-width="1.5"/>
-            <circle cx="9.5" cy="10.8" r="1.8" fill="#dc2626"/>
-            <circle cx="14.5" cy="10.8" r="1.8" fill="#0b0b0c"/>
-          </svg>
-          BAD COMPANY GAMING COMMUNITY
-        </div>
-        <h1 class="title-logo">SKULLY<br>REVENGE</h1>
-        <p class="title-sub">Storm D-Day Beach, fight in sunken Trenches, level the Ruined Village, survive the Bocage Night Ambush, blast the Bf 109 from the Flak AA Gun, and crush enemy armor in the M4 Sherman!</p>
-        <div class="best-tag">HIGH SCORE: <span id="title-best">0</span></div>
-
-        <div class="deploy-row">
-          <div class="sec-toggle" role="group" aria-label="Starting Sector">
-            <button type="button" class="sec-btn active" id="pick-sec1">SEC 1: BEACH</button>
-            <button type="button" class="sec-btn" id="pick-sec2">SEC 2: TRENCHES</button>
-            <button type="button" class="sec-btn" id="pick-sec3">SEC 3: VILLAGE</button>
-            <button type="button" class="sec-btn" id="pick-sec4">SEC 4: BOCAGE</button>
-            <button type="button" class="sec-btn" id="pick-sec5">SEC 5: AIRFIELD</button>
-            <button type="button" class="sec-btn" id="pick-sec6">SEC 6: TANK</button>
-          </div>
-          <button class="btn-primary" id="btn-deploy" type="button">DEPLOY</button>
-        </div>
-
-        <div class="controls-hint">
-          <b>A/D</b> move / drive / aim • <b>W/Space/E</b> jump / mount AA or Tank • <b>S</b> duck / exit • <b>F/J/Click</b> fire • <b>G</b> frag • <b>R</b> reload • <b>Q/1–6</b> swap
-        </div>
+      <button id="deployBtn" type="button" class="big-btn">DEPLOY!</button>
+      <div class="controls-hint">
+        PC: A/D or ◄/► Move · W/Space Jump · S Duck/Cover · J/Click Fire · E Mount/Use<br>
+        MOBILE: On-screen touch controls included
       </div>
     </div>
+  </div>
 
-    <div id="gameover-overlay" class="overlay hidden">
-      <div class="comic-card">
-        <div class="brand-pill">BAD COMPANY • K.I.A.</div>
-        <h2 class="title-logo" id="kia-title">K.I.A.</h2>
-        <p class="title-sub" id="kia-cause">Killed in action.</p>
-        <div class="kia-stats">
-          <div><span>SCORE</span><strong id="kia-score">0</strong></div>
-          <div><span>BEST</span><strong id="kia-best">0</strong></div>
-          <div><span>SECTOR</span><strong id="kia-sec">1</strong></div>
-          <div><span>KILLS</span><strong id="kia-kills">0</strong></div>
-        </div>
-        <button class="btn-primary" id="btn-redeploy" type="button">REDEPLOY</button>
+  <!-- GAME OVER OVERLAY -->
+  <div id="deadOverlay" class="overlay" style="display:none;">
+    <div class="panel">
+      <div class="title" style="color:#c92a2a;">K.I.A.!</div>
+      <div class="subtitle" id="deathCause">ELIMINATED IN ACTION</div>
+      <div style="margin: 10px 0 14px 0;">
+        <div class="stat-row"><span>SECTOR</span><strong id="deadSec">1</strong></div>
+        <div class="stat-row"><span>SCORE</span><strong id="deadScore">0</strong></div>
       </div>
+      <button id="redeployBtn" type="button" class="big-btn">REDEPLOY!</button>
     </div>
+  </div>
 
-    <div id="clear-overlay" class="overlay hidden">
-      <div class="comic-card">
-        <div class="brand-pill">BAD COMPANY • OBJECTIVE COMPLETE</div>
-        <h2 class="title-logo" id="clear-title">SECTOR CLEAR!</h2>
-        <p class="title-sub" id="clear-sub">All hostiles eliminated!</p>
-        <div class="kia-stats">
-          <div><span>CLEAR TIME</span><strong id="clr-time">00:00</strong></div>
-          <div><span>PAR TIME</span><strong id="clr-par">00:45</strong></div>
-          <div><span>RANK</span><strong id="clr-rank" style="color:#4ade80;">S</strong></div>
-          <div><span>SPEED BONUS</span><strong id="clr-bonus">+1000</strong></div>
-          <div><span>TOTAL SCORE</span><strong id="clr-score">0</strong></div>
-        </div>
-        <button class="btn-primary" id="btn-next-sector" type="button">NEXT SECTOR</button>
+  <!-- SECTOR CLEAR OVERLAY -->
+  <div id="clearOverlay" class="overlay" style="display:none;">
+    <div class="panel">
+      <div class="title" style="color:#5c940d;">SECTOR CLEAR!</div>
+      <div class="subtitle" id="clearSecName">D-DAY BEACHHEAD</div>
+      <div class="rank-badge" id="clearRank">S</div>
+      <div style="margin: 6px 0 14px 0;">
+        <div class="stat-row"><span>CLEAR TIME</span><strong id="clearTime">00:00</strong></div>
+        <div class="stat-row"><span>PAR TIME</span><strong id="clearPar">01:00</strong></div>
+        <div class="stat-row"><span>SPEED BONUS</span><strong id="clearBonus" style="color:#5c940d;">+0</strong></div>
+        <div class="stat-row"><span>TOTAL SCORE</span><strong id="clearTotal">0</strong></div>
       </div>
+      <button id="nextSecBtn" type="button" class="big-btn" style="background:#5c940d;">NEXT SECTOR!</button>
     </div>
-  </main>
+  </div>
 
-  <footer id="controls">
-    <div class="ctrl-left">
-      <button class="tbtn btn-duck" id="btn-duck" type="button">DUCK</button>
-      <button class="tbtn btn-move" id="btn-left" type="button" aria-label="Move Left">◀</button>
-      <button class="tbtn btn-move" id="btn-right" type="button" aria-label="Move Right">▶</button>
+  <!-- MOBILE CONTROLS -->
+  <div id="touchControls">
+    <div class="pad-group">
+      <div class="t-btn" id="btnLeft">◄</div>
+      <div class="t-btn" id="btnRight">►</div>
+      <div class="t-btn" id="btnDown">▼</div>
     </div>
-    <div class="ctrl-right-col">
-      <div class="ctrl-row">
-        <button class="tbtn btn-util" id="btn-reload" type="button">RLD</button>
-        <button class="tbtn btn-util" id="btn-swap" type="button">SWAP</button>
-        <button class="tbtn btn-util btn-frag" id="btn-frag" type="button">FRAG</button>
-      </div>
-      <div class="ctrl-row">
-        <button class="tbtn btn-jump" id="btn-jump" type="button">JUMP</button>
-        <button class="tbtn btn-fire" id="btn-fire" type="button">FIRE</button>
-      </div>
+    <div class="pad-group">
+      <div class="t-btn use" id="btnUse">USE</div>
+      <div class="t-btn jump" id="btnJump">JUMP</div>
+      <div class="t-btn fire" id="btnFire">FIRE</div>
     </div>
-  </footer>
+  </div>
 </div>
 
 <script>
 (() => {
   'use strict';
 
-  function boot() {
-    /* ===== DOM REFERENCES ===== */
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    const hpVal = document.getElementById('hp-val');
-    const hpFill = document.getElementById('hp-fill');
-    const armorWrap = document.getElementById('armor-wrap');
-    const armorVal = document.getElementById('armor-val');
-    const armorFill = document.getElementById('armor-fill');
-    const weaponNameEl = document.getElementById('weapon-name');
-    const weaponAmmoEl = document.getElementById('weapon-ammo');
-    const weaponStripEl = document.getElementById('weapon-strip');
-  
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  let VW = 960, VH = 540;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth, h = window.innerHeight;
+    canvas.width = Math.max(320, Math.floor(w * dpr));
+    canvas.height = Math.max(200, Math.floor(h * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    VW = w; VH = h;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* ===================== AUDIO & MUSIC ENGINE ===================== */
+  let audioCtx = null, muted = false, musicTimer = null, musicStep = 0;
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+  function noiseBuffer(dur = 0.2) {
+    if (!audioCtx) return null;
+    const len = Math.floor(audioCtx.sampleRate * dur);
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+  function playTone(freq, freqEnd, dur, type = 'square', vol = 0.12) {
+    if (muted || !audioCtx) return;
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (freqEnd !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g).connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + dur);
+  }
+  function playNoise(dur, filterFreq, vol = 0.15, q = 1) {
+    if (muted || !audioCtx) return;
+    const nb = noiseBuffer(dur); if (!nb) return;
+    const t = audioCtx.currentTime;
+    const src = audioCtx.createBufferSource(); src.buffer = nb;
+    const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filterFreq; f.Q.value = q;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f).connect(g).connect(audioCtx.destination);
+    src.start(t); src.stop(t + dur);
+  }
+  function sfxGun(wep) {
+    if (muted || !audioCtx) return;
+    if (wep === 'thompson' || wep === 'bar') { playNoise(0.06, 1800, 0.12); playTone(160, 60, 0.05, 'sawtooth', 0.06); }
+    else if (wep === 'shotgun') { playNoise(0.18, 1200, 0.24); playTone(110, 35, 0.16, 'triangle', 0.15); }
+    else if (wep === 'bazooka' || wep === 'tank') { playNoise(0.32, 700, 0.26); playTone(140, 28, 0.28, 'sawtooth', 0.18); }
+    else if (wep === 'flame') { playNoise(0.09, 650, 0.09, 2); }
+    else { playNoise(0.1, 2100, 0.14); playTone(190, 55, 0.08, 'square', 0.07); }
+  }
+  function sfxBoom() { playNoise(0.45, 500, 0.28); playTone(95, 22, 0.42, 'sawtooth', 0.2); }
+  function sfxClank() { playTone(1400, 620, 0.08, 'triangle', 0.11); }
+  function sfxCrunch() { playNoise(0.16, 420, 0.22); playTone(120, 40, 0.14, 'sawtooth', 0.14); }
+  function sfxRepair() { playTone(440, 880, 0.12, 'triangle', 0.12); setTimeout(() => playTone(660, 1100, 0.16, 'triangle', 0.12), 110); }
+  function sfxPickup() { playTone(520, 780, 0.09, 'square', 0.1); setTimeout(() => playTone(780, 1040, 0.12, 'square', 0.1), 80); }
+  function sfxHurt() { playTone(180, 95, 0.14, 'sawtooth', 0.15); }
+  function sfxDeath() { playTone(210, 55, 0.45, 'sawtooth', 0.18); playNoise(0.25, 450, 0.14); }
+  function sfxFlare() { playNoise(0.4, 2400, 0.12, 3); playTone(600, 1400, 0.35, 'sine', 0.08); }
+
+  function startMusic() {
+    if (musicTimer) return;
+    musicTimer = setInterval(() => {
+      if (muted || !audioCtx || state.mode !== 'playing') return;
+      const s = musicStep % 16;
+      const snareHits = [0, 2, 4, 6, 8, 9, 10, 12, 14, 15];
+      if (snareHits.includes(s)) playNoise(0.055, 2200, (s === 4 || s === 12) ? 0.055 : 0.025, 2);
+      if (s === 0 || s === 8) playTone(65, 38, 0.18, 'triangle', 0.09);
+      const bassNotes = [73.4, 73.4, 82.4, 73.4, 65.4, 65.4, 55.0, 61.7];
+      if (s % 2 === 0) {
+        const f = bassNotes[Math.floor(s / 2) % bassNotes.length] * (state.sector >= 4 ? 0.89 : 1);
+        playTone(f, f * 0.98, 0.22, 'sawtooth', 0.032);
+      }
+      if (s === 0) playTone(state.sector === 4 ? 110 : 146.8, state.sector === 4 ? 108 : 146.8, 0.9, 'sine', 0.018);
+      musicStep++;
+    }, 175);
+  }
+
+  /* ===================== CONSTANTS & WEAPONS ===================== */
+  const WEAPONS = {
+    garand:   { name: 'GARAND',   dmg: 28, rate: 0.26, speed: 780, ammo: Infinity, color: '#fff3bf' },
+    thompson: { name: 'THOMPSON', dmg: 18, rate: 0.11, speed: 760, ammo: 60,       color: '#ffd43b' },
+    bar:      { name: 'BAR',      dmg: 32, rate: 0.17, speed: 840, ammo: 45,       color: '#ffa94d' },
+    shotgun:  { name: 'SHOTGUN',  dmg: 20, rate: 0.48, speed: 690, ammo: 18,       color: '#ffec99', pellets: 5 },
+    bazooka:  { name: 'BAZOOKA',  dmg: 95, rate: 0.82, speed: 520, ammo: 8,        color: '#ff6b6b', rocket: true },
+    flame:    { name: 'FLAMER',   dmg: 14, rate: 0.07, speed: 340, ammo: 90,       color: '#ff922b', flame: true }
+  };
+  const SECTOR_INFO = {
+    1: { name: 'D-DAY BEACHHEAD',     worldW: 2600, par: 55,  sky1: '#e08b4f', sky2: '#4d6782', ground: '#c2a673' },
+    2: { name: 'TRENCH WARFARE',      worldW: 2700, par: 60,  sky1: '#8b8371', sky2: '#4f5459', ground: '#5c4b37' },
+    3: { name: 'RUINED VILLAGE',      worldW: 2900, par: 75,  sky1: '#b57b5c', sky2: '#3f4b56', ground: '#6e655b' },
+    4: { name: 'BOCAGE NIGHT AMBUSH', worldW: 2900, par: 80,  sky1: '#1d2d44', sky2: '#0b132b', ground: '#2f3d28' },
+    5: { name: 'MIDNIGHT AIRFIELD',   worldW: 3000, par: 85,  sky1: '#232c3d', sky2: '#0f141e', ground: '#3e4246' },
+    6: { name: 'ARMORED BREAKOUT',    worldW: 3400, par: 110, sky1: '#c48d5a', sky2: '#516070', ground: '#594a36' }
+  };
+
+  /* ===================== GAME STATE ===================== */
+  const keys = { left: false, right: false, down: false, jump: false, fire: false, use: false };
+  let selectedSector = 1;
+  const state = {
+    mode: 'title',
+    sector: 1,
+    worldW: 2600,
+    score: 0,
+    elapsed: 0,
+    camX: 0, camY: 0,
+    shake: 0,
+    lightning: 0,
+    higgins: null,
+    player: null,
+    sherman: null,
+    aaGun: null,
+    boss: null,
+    enemies: [],
+    mgs: [],
+    pillboxes: [],
+    panzers: [],
+    stukas: [],
+    trenches: [],
+    covers: [],
+    buildings: [],
+    tripwires: [],
+    flares: [],
+    drums: [],
+    pickups: [],
+    bullets: [],
+    enemyBullets: [],
+    incomingArtillery: [],
+    particles: [],
+    popups: [],
+    corpses: [],
+    clouds: [],
+    planes: [],
+    searchlights: [],
+    artilleryTimer: 8,
+    deathTimer: 0,
+    deathType: 'gun',
+    deathCauseText: 'K.I.A.'
+  };
+
+  function groundY(x) {
+    const base = Math.round(VH * 0.78);
+    if (state.sector === 1) return Math.round(base - Math.min(85, Math.max(0, (x - 420) * 0.045)));
+    if (state.sector === 2) {
+      for (const tr of state.trenches) {
+        if (x > tr.x && x < tr.x + tr.w) return Math.round(base + tr.depth);
+      }
+      return base;
+    }
+    if (state.sector === 6) return Math.round(base - Math.sin(x * 0.0022) * 20);
+    return base;
+  }
+
+  function isVisibleOnScreen(x, y, pad = 60) {
+    return x >= state.camX - pad && x <= state.camX + VW + pad && y >= state.camY - pad && y <= state.camY + VH + pad;
+  }
+
+  function addPopup(x, y, text, color = '#ffd43b', size = 20) {
+    state.popups.push({ x, y, text, color, size, life: 0.9, maxLife: 0.9, vy: -52 });
+  }
+
+  function spawnParticles(x, y, color, count = 8, speed = 150, size = 5, grav = 380) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = (0.35 + Math.random() * 0.85) * speed;
+      state.particles.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40,
+        color, size: size * (0.6 + Math.random() * 0.8),
+        life: 0.35 + Math.random() * 0.45, maxLife: 0.8, grav
+      });
+    }
+  }
+
+  function wrapAngle(a) {
+    while (a > Math.PI) a -= Math.PI * 2;
+    while (a < -Math.PI) a += Math.PI * 2;
+    return a;
+  }
+
+  /* ===================== SECTOR LOADER ===================== */
+  function loadSector(sec) {
+    state.sector = sec;
+    const info = SECTOR_INFO[sec];
+    state.worldW = info.worldW;
+    state.elapsed = 0;
+    state.camX = 0; state.camY = 0; state.shake = 0; state.lightning = 0;
+    state.higgins = null; state.sherman = null; state.aaGun = null; state.boss = null;
+    state.enemies = []; state.mgs = []; state.pillboxes = []; state.panzers = []; state.stukas = [];
+    state.trenches = []; state.covers = []; state.buildings = []; state.tripwires = []; state.flares = [];
+    state.drums = []; state.pickups = []; state.bullets = []; state.enemyBullets = [];
+    state.incomingArtillery = []; state.particles = []; state.popups = []; state.corpses = [];
+    state.artilleryTimer = 7.5;
+    state.deathTimer = 0;
+
+    state.clouds = Array.from({ length: 8 }, (_, i) => ({
+      x: i * 260, y: 45 + (i % 3) * 42, w: 120 + (i % 4) * 30, h: 38 + (i % 2) * 14, sp: 10 + (i % 3) * 6
+    }));
+    state.planes = Array.from({ length: 3 }, (_, i) => ({
+      x: i * 480, y: 70 + i * 38, dir: i % 2 === 0 ? 1 : -1, sp: 95 + i * 22
+    }));
+    state.searchlights = sec === 5 ? [
+      { x: 320, angle: -0.4, dir: 1 }, { x: 860, angle: 0.3, dir: -1 }, { x: 1480, angle: -0.2, dir: 1 }
+    ] : [];
+
+    const p = {
+      x: 90, y: groundY(90), vx: 0, vy: 0, w: 28, h: 52,
+      facing: 1, grounded: true, ducking: false, inCover: false,
+      hp: 100, maxHp: 100, wep: 'garand', ammo: Infinity,
+      fireCd: 0, invuln: 0, anim: 0, mounted: null, alive: true,
+      deathAngle: 0, deathVx: 0, deathVy: 0, helmetY: 0, helmetVy: 0, helmetRot: 0
+    };
+    state.player = p;
+
+    const addSoldi
