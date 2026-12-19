@@ -918,12 +918,12 @@
     ];
 
     const SECTOR_META = {
-      1: { title: 'SECTOR 1 — D-DAY BEACH', sub: 'CLEAR ALL MG42 NESTS & INFANTRY', len: 2400, par: 50 },
-      2: { title: 'SECTOR 2 — TRENCH WARFARE', sub: 'USE TRENCHES FOR COVER • CLEAR ALL FOES', len: 2600, par: 60 },
-      3: { title: 'SECTOR 3 — RUINED VILLAGE', sub: 'CLIMB LEDGES TO SNIPERS • DESTROY TIGER I', len: 2800, par: 70 },
-      4: { title: 'SECTOR 4 — BOCAGE NIGHT', sub: 'AVOID TRIPWIRE FLARES • DESTROY HALF-TRACK', len: 2800, par: 75 },
-      5: { title: 'SECTOR 5 — MIDNIGHT AIRFIELD', sub: 'MOUNT AA GUN • SHOOT DOWN BF 109', len: 2500, par: 75 },
-      6: { title: 'SECTOR 6 — ARMORED BREAKOUT', sub: 'DRIVE M4 SHERMAN • CRUSH KING TIGER', len: 3600, par: 110 }
+      1: { title: 'SECTOR 1 — D-DAY BEACH', sub: 'CLEAR ALL MG42 NESTS & INFANTRY', len: 3800, par: 75 },
+      2: { title: 'SECTOR 2 — TRENCH WARFARE', sub: 'USE TRENCHES FOR COVER • CLEAR ALL FOES', len: 4200, par: 90 },
+      3: { title: 'SECTOR 3 — RUINED VILLAGE', sub: 'CLIMB LEDGES TO SNIPERS • DESTROY TIGER I', len: 4600, par: 105 },
+      4: { title: 'SECTOR 4 — BOCAGE NIGHT', sub: 'AVOID TRIPWIRE FLARES • DESTROY HALF-TRACK', len: 4600, par: 110 },
+      5: { title: 'SECTOR 5 — MIDNIGHT AIRFIELD', sub: 'MOUNT AA GUNS • SHOOT DOWN BF 109', len: 4200, par: 110 },
+      6: { title: 'SECTOR 6 — ARMORED BREAKOUT', sub: 'DRIVE M4 SHERMAN • CRUSH KING TIGER', len: 5600, par: 160 }
     };
 
     /* ===== GAME STATE ===== */
@@ -972,6 +972,7 @@
       flakBursts: [],
       bgPlanes: [],
       aaGun: null,
+      aaGuns: [],
       sherman: null,
       landingCraft: null
     };
@@ -1047,7 +1048,6 @@
       for (const e of state.enemies) if (e.alive && e.hp > 0) c++;
       for (const b of state.bunkers) if (b.alive && b.hp > 0) c++;
       for (const t of state.tanks) if (t.alive && t.hp > 0) c++;
-      for (const s of state.stukas) if (s.alive && s.hp > 0) c++;
       if (state.boss && state.boss.alive && state.boss.hp > 0) c++;
       return c;
     }
@@ -1100,6 +1100,7 @@
         { x: 840, y: 66, vx: 82, dir: 1 }
       ];
       state.aaGun = null;
+      state.aaGuns = [];
       state.sherman = null;
       state.landingCraft = null;
 
@@ -1128,7 +1129,7 @@
       };
 
       if (sec === 1) {
-        // D-Day Beach: LCVP Higgins Boat landing craft intro + 3 MG42 nests
+        // D-Day Beach: LCVP Higgins Boat landing craft intro + extended bunker run
         const p = state.player;
         state.landingCraft = {
           x: 16, y: by, rampAngle: -Math.PI * 0.44, rampTarget: 0.14,
@@ -1136,100 +1137,123 @@
         };
         p.x = 58; p.y = by - 56; p.dir = 1;
         state.covers.push({ x: 340, w: 54, h: 42, kind: 'hedgehog' });
-        [480, 960, 1460].forEach(cx => state.covers.push({ x: cx, w: 66, h: 36, kind: 'sandbag' }));
-        [680, 1280, 1860].forEach(mx => addEnemy(mx, 'mg42'));
-        [560, 820, 1120, 1420, 1720, 2060].forEach(sx => addEnemy(sx, 'soldier'));
-        [620, 1180, 1680].forEach(mn => state.mines.push({ x: mn, y: groundY(mn), alive: true }));
+        [480, 960, 1460, 1980, 2480, 2980, 3420].forEach(cx => state.covers.push({ x: cx, w: 66, h: 36, kind: 'sandbag' }));
+        [680, 1280, 1860, 2560, 3260].forEach(mx => addEnemy(mx, 'mg42'));
+        [560, 820, 1120, 1420, 1720, 2060, 2380, 2720, 3040, 3460].forEach(sx => addEnemy(sx, 'soldier'));
+        [620, 1180, 1680, 2240, 2820, 3360].forEach(mn => state.mines.push({ x: mn, y: groundY(mn), alive: true }));
         addPickup(420, 'thompson');
         addPickup(1060, 'shotgun');
         addPickup(1600, 'medkit');
+        addPickup(2260, 'bar');
+        addPickup(2920, 'medkit');
       } else if (sec === 2) {
-        // Trench Warfare: integer-snapped mud trenches
+        // Trench Warfare: extended multi-trench push
         state.trenches = [
           { x: 420, w: 280, depth: 44 },
           { x: 960, w: 320, depth: 44 },
-          { x: 1580, w: 300, depth: 44 }
+          { x: 1580, w: 300, depth: 44 },
+          { x: 2220, w: 340, depth: 44 },
+          { x: 2880, w: 320, depth: 44 },
+          { x: 3520, w: 300, depth: 44 }
         ];
-        [540, 1120, 1740].forEach(sx => addEnemy(sx, 'soldier'));
-        [780, 1380, 2020].forEach(mx => addEnemy(mx, 'mg42'));
-        [360, 880, 1490, 2180].forEach(sx => addEnemy(sx, 'soldier'));
+        [540, 1120, 1740, 2380, 3040, 3660].forEach(sx => addEnemy(sx, 'soldier'));
+        [780, 1380, 2020, 2660, 3320, 3920].forEach(mx => addEnemy(mx, 'mg42'));
+        [360, 880, 1490, 2120, 2760, 3420, 3980].forEach(sx => addEnemy(sx, 'soldier'));
         addPickup(320, 'thompson');
         addPickup(860, 'bar');
         addPickup(1500, 'medkit');
+        addPickup(2160, 'shotgun');
+        addPickup(2820, 'medkit');
+        addPickup(3440, 'bazooka');
       } else if (sec === 3) {
-        // Ruined Village: buildings with climbable scaffolding/ledges to reach rooftops!
+        // Ruined Village: extended street with 5 climbable buildings & snipers
         state.buildings = [
           { x: 520, w: 180, h: 170 },
           { x: 1080, w: 210, h: 195 },
-          { x: 1700, w: 190, h: 180 }
+          { x: 1700, w: 190, h: 180 },
+          { x: 2420, w: 210, h: 195 },
+          { x: 3160, w: 200, h: 180 }
         ];
-        // One-way climbable wooden ledges/scaffolding + rooftops
         state.buildings.forEach(b => {
-          // Rooftop platform
           state.platforms.push({ x: b.x, y: by - b.h, w: b.w, kind: 'roof' });
-          // Two-step climbing ledges on the left side of each building
           const step1Y = by - Math.round(b.h * 0.34);
           const step2Y = by - Math.round(b.h * 0.68);
           state.platforms.push({ x: b.x - 68, y: step1Y, w: 72, kind: 'ledge' });
           state.platforms.push({ x: b.x - 10, y: step2Y, w: 76, kind: 'ledge' });
         });
-        [380, 840, 1420, 1980].forEach(cx => state.covers.push({ x: cx, w: 66, h: 38 }));
+        [380, 840, 1420, 1980, 2740, 3520].forEach(cx => state.covers.push({ x: cx, w: 66, h: 38 }));
         addEnemy(610, 'sniper', by - 170);
         addEnemy(1185, 'sniper', by - 195);
         addEnemy(1795, 'sniper', by - 180);
-        [760, 1520].forEach(mx => addEnemy(mx, 'mg42'));
-        [460, 960, 1320, 1620, 2060].forEach(sx => addEnemy(sx, 'soldier'));
+        addEnemy(2525, 'sniper', by - 195);
+        addEnemy(3260, 'sniper', by - 180);
+        [760, 1520, 2240, 2940, 3680].forEach(mx => addEnemy(mx, 'mg42'));
+        [460, 960, 1320, 1620, 2060, 2680, 3040, 3440, 3860].forEach(sx => addEnemy(sx, 'soldier'));
         addPickup(300, 'bar');
         addPickup(920, 'bazooka');
         addPickup(1460, 'medkit');
         addPickup(1920, 'medkit');
+        addPickup(2720, 'thompson');
+        addPickup(3420, 'medkit');
         state.boss = {
-          type: 'tiger', name: 'TIGER I', x: 2420, y: by, w: 136, h: 66,
+          type: 'tiger', name: 'TIGER I', x: 4180, y: by, w: 136, h: 66,
           hp: 480, maxHp: 480, alive: true, turretAngle: Math.PI, recoil: 0, fireCd: 1.8
         };
       } else if (sec === 4) {
-        // Bocage Night Ambush: tripwire flares + Half-Track boss
-        [460, 940, 1420, 1920].forEach(cx => state.covers.push({ x: cx, w: 72, h: 42 }));
-        [620, 1180, 1680].forEach(tx => state.tripwires.push({ x: tx, y: by, armed: true }));
-        [540, 820, 1080, 1360, 1600, 1860, 2100].forEach(sx => addEnemy(sx, 'soldier'));
+        // Bocage Night Ambush: extended hedgerow ambush + Half-Track boss
+        [460, 940, 1420, 1920, 2480, 3040, 3580].forEach(cx => state.covers.push({ x: cx, w: 72, h: 42 }));
+        [620, 1180, 1680, 2240, 2820, 3420].forEach(tx => state.tripwires.push({ x: tx, y: by, armed: true }));
+        [540, 820, 1080, 1360, 1600, 1860, 2100, 2380, 2660, 2960, 3260, 3560, 3860].forEach(sx => addEnemy(sx, 'soldier'));
+        [1500, 2760, 3680].forEach(mx => addEnemy(mx, 'mg42'));
         addPickup(340, 'flamer');
         addPickup(1020, 'bazooka');
         addPickup(1540, 'medkit');
+        addPickup(2320, 'bar');
+        addPickup(3160, 'medkit');
         state.boss = {
-          type: 'halftrack', name: 'SD.KFZ. 251', x: 2440, y: by, w: 118, h: 58,
+          type: 'halftrack', name: 'SD.KFZ. 251', x: 4180, y: by, w: 118, h: 58,
           hp: 360, maxHp: 360, alive: true, turretAngle: Math.PI, recoil: 0, fireCd: 1.3
         };
       } else if (sec === 5) {
-        // Midnight Airfield Raid: AA Gun + fuel drums + Bf 109 boss
-        state.aaGun = { x: 420, y: by, angle: -Math.PI * 0.35, recoil: 0, fireCd: 0 };
-        [720, 1140, 1580, 1960].forEach(dx => state.drums.push({ x: dx, y: by, alive: true }));
-        [820, 1280, 1740].forEach(sx => addEnemy(sx, 'soldier'));
+        // Midnight Airfield Raid: 3 Flak AA Guns across the extended runway + fuel drums + Bf 109 boss
+        state.aaGuns = [
+          { x: 420, y: by, angle: -Math.PI * 0.35, recoil: 0, fireCd: 0 },
+          { x: 1680, y: by, angle: -Math.PI * 0.45, recoil: 0, fireCd: 0 },
+          { x: 2980, y: by, angle: -Math.PI * 0.65, recoil: 0, fireCd: 0 }
+        ];
+        state.aaGun = state.aaGuns[0];
+        [720, 1140, 1520, 1960, 2380, 2760, 3280, 3640].forEach(dx => state.drums.push({ x: dx, y: by, alive: true }));
+        [820, 1280, 1780, 2180, 2580, 3120, 3480, 3820].forEach(sx => addEnemy(sx, 'soldier'));
+        [1020, 2460, 3560].forEach(mx => addEnemy(mx, 'mg42'));
         addPickup(280, 'bazooka');
         addPickup(1040, 'medkit');
+        addPickup(2060, 'bar');
+        addPickup(2860, 'medkit');
         state.boss = {
-          type: 'bf109', name: 'BF 109', x: 1850, y: by - 210, w: 108, h: 36,
-          hp: 420, maxHp: 420, alive: true, vx: -170, dir: -1, fireCd: 1.6, bombCd: 2.8
+          type: 'bf109', name: 'BF 109', x: 2600, y: by - 210, w: 108, h: 36,
+          hp: 460, maxHp: 460, alive: true, vx: -185, dir: -1, fireCd: 1.5, bombCd: 2.8
         };
       } else if (sec === 6) {
-        // Armored Tank Breakout: M4 Sherman, 7 pillboxes, 6 Panzer IVs, 18 soldiers, Stukas, King Tiger
+        // Armored Tank Breakout: extended M4 Sherman charge!
         state.sherman = {
-          x: 240, y: by, w: 120, h: 58, hp: 240, maxHp: 240,
+          x: 240, y: by, w: 120, h: 58, hp: 260, maxHp: 260,
           recoil: 0, fireCd: 0, wheelAngle: 0, dir: 1, alive: true
         };
-        [680, 1080, 1480, 1880, 2280, 2680, 3040].forEach(bx => {
+        [680, 1180, 1680, 2180, 2680, 3180, 3680, 4180, 4680].forEach(bx => {
           state.bunkers.push({ x: bx, y: by, w: 86, h: 50, hp: 110, maxHp: 110, alive: true, fireCd: 1.5 + Math.random() * 1.2 });
         });
-        [880, 1340, 1780, 2200, 2600, 2980].forEach(tx => {
+        [920, 1480, 2040, 2600, 3160, 3720, 4280, 4820].forEach(tx => {
           state.tanks.push({ x: tx, y: by, w: 108, h: 52, hp: 170, maxHp: 170, alive: true, turretAngle: Math.PI, recoil: 0, fireCd: 1.8 + Math.random() * 1.2 });
         });
-        for (let i = 0; i < 18; i++) addEnemy(520 + i * 148, 'soldier');
-        [1020, 1980, 2760].forEach(sx => state.stukas.push({ x: sx, y: by - 230, vx: -120, hp: 90, maxHp: 90, alive: true, fireCd: 2.2 }));
-        [760, 1540, 2320, 2920].forEach(rx => addPickup(rx, 'spanner'));
+        for (let i = 0; i < 28; i++) addEnemy(520 + i * 168, 'soldier');
+        [1020, 1980, 2960, 3920, 4740].forEach(sx => state.stukas.push({ x: sx, y: by - 230, vx: -120, hp: 90, maxHp: 90, alive: true, fireCd: 2.2 }));
+        [760, 1540, 2320, 3120, 3920, 4640].forEach(rx => addPickup(rx, 'spanner'));
         addPickup(1160, 'bazooka');
         addPickup(2040, 'medkit');
+        addPickup(3420, 'medkit');
         state.boss = {
-          type: 'kingtiger', name: 'KING TIGER', x: 3320, y: by, w: 156, h: 74,
-          hp: 760, maxHp: 760, alive: true, turretAngle: Math.PI, recoil: 0, fireCd: 1.6
+          type: 'kingtiger', name: 'KING TIGER', x: 5220, y: by, w: 156, h: 74,
+          hp: 620, maxHp: 620, alive: true, turretAngle: Math.PI, recoil: 0, fireCd: 1.75
         };
       }
 
@@ -1412,13 +1436,6 @@
           if (t.hp <= 0) { t.alive = false; state.kills++; addScore(500); triggerExplosion(t.x, t.y - 28, 110, 50, true, 'KABOOM!'); }
         }
       }
-      for (const s of state.stukas) {
-        if (!s.alive) continue;
-        if (Math.hypot(s.x - x, s.y - y) <= radius + 36) {
-          s.hp -= dmg;
-          if (s.hp <= 0) { s.alive = false; state.kills++; addScore(400); triggerExplosion(s.x, s.y, 90, 20, true, 'AA-BOOM!'); }
-        }
-      }
       if (state.boss && state.boss.alive) {
         const bs = state.boss;
         if (Math.hypot(bs.x - x, bs.y - (bs.type === 'bf109' ? 0 : 32) - y) <= radius + bs.w * 0.52) {
@@ -1455,8 +1472,8 @@
         const sx = sh.x + sh.dir * 66;
         const sy = sh.y - 44;
         state.bullets.push({
-          x: sx, y: sy, vx: sh.dir * 620, vy: 22,
-          dmg: 145, color: '#facc15', life: 2.2, shell: true
+          x: sx, y: sy, vx: sh.dir * 680, vy: 12,
+          dmg: 165, color: '#facc15', life: 2.4, shell: true
         });
         return;
       }
@@ -1697,7 +1714,12 @@
         if (jumpQueued) {
           jumpQueued = false;
           // Try mounting AA or Sherman
-          if (state.aaGun && Math.abs(p.x + p.w / 2 - state.aaGun.x) < 52) {
+          let nearAA = null;
+          for (const g of state.aaGuns) {
+            if (Math.abs(p.x + p.w / 2 - g.x) < 58) { nearAA = g; break; }
+          }
+          if (nearAA) {
+            state.aaGun = nearAA;
             p.mountedAA = true;
           } else if (state.sherman && state.sherman.alive && Math.abs(p.x + p.w / 2 - state.sherman.x) < 76) {
             p.mountedTank = true;
@@ -1845,13 +1867,13 @@
       }
       state.flares = state.flares.filter(fl => fl.life > 0);
 
-      // Periodic Sector 6 Incoming Artillery
+      // Periodic Sector 6 Incoming Artillery (heavy barrage!)
       if (state.sector === 6) {
         state.artilleryCd -= dt;
         if (state.artilleryCd <= 0) {
-          const bossNear = state.boss && state.boss.alive && Math.abs(state.boss.x - focusX) < 700;
-          state.artilleryCd = bossNear ? 4.8 + Math.random() * 1.8 : 6.0 + Math.random() * 2.4;
-          spawnArtilleryBarrage(focusX + 110, bossNear ? 3 : 2);
+          const bossNear = state.boss && state.boss.alive && Math.abs(state.boss.x - focusX) < 850;
+          state.artilleryCd = bossNear ? 2.6 + Math.random() * 1.2 : 3.4 + Math.random() * 1.6;
+          spawnArtilleryBarrage(focusX + 120, bossNear ? 5 : 4);
         }
       }
 
@@ -1917,7 +1939,7 @@
             sfxGun('garand');
             spawnComicText('CRACK!', e.x, e.y - 54, '#f87171', 14, 0.45);
             const ang = Math.atan2(targetY - (e.y - 34), targetX - e.x);
-            state.enemyBullets.push({ x: e.x, y: e.y - 34, vx: Math.cos(ang) * 760, vy: Math.sin(ang) * 760, dmg: 18, life: 1.8 });
+            state.enemyBullets.push({ x: e.x, y: e.y - 34, vx: Math.cos(ang) * 760, vy: Math.sin(ang) * 760, dmg: 18, life: 1.8, sniper: true });
           }
         } else {
           // Infantry
@@ -2072,17 +2094,6 @@
             }
           }
         }
-        if (!hit) {
-          for (const sk of state.stukas) {
-            if (!sk.alive || sk.hp <= 0) continue;
-            if (Math.hypot(b.x - sk.x, b.y - sk.y) < 38) {
-              hit = true;
-              if (b.rocket || b.shell) triggerExplosion(b.x, b.y, 90, b.dmg, true, 'AA-BOOM!');
-              else { sk.hp -= b.dmg; if (sk.hp <= 0) { sk.alive = false; state.kills++; addScore(400); triggerExplosion(sk.x, sk.y, 90, 20, true, 'AA-BOOM!'); } }
-              break;
-            }
-          }
-        }
         if (!hit && state.boss && state.boss.alive) {
           const bs = state.boss;
           const byCenter = bs.type === 'bf109' ? bs.y : bs.y - bs.h * 0.5;
@@ -2126,8 +2137,8 @@
             break;
           }
         }
-        // Solid check against Sector 3 brick ruin walls
-        if (!blocked) {
+        // Solid check against Sector 3 brick ruin walls (snipers shoot straight through)
+        if (!blocked && !eb.sniper) {
           for (const b of state.buildings) {
             if (eb.x >= b.x && eb.x <= b.x + b.w && eb.y >= state.baseY - b.h && eb.y <= state.baseY) {
               blocked = true;
@@ -2568,18 +2579,84 @@
           ctx.fillStyle = '#facc15';
           ctx.beginPath(); ctx.arc(64, 0, 9, 0, Math.PI * 2); ctx.fill();
         }
-      } else {
-        // Hull
-        ctx.fillStyle = bs.type === 'kingtiger' ? '#44403c' : bs.type === 'tiger' ? '#57534e' : '#3f3f46';
-        ctx.fillRect(-bs.w / 2, -bs.h + 16, bs.w, bs.h - 28);
-        ctx.strokeRect(-bs.w / 2, -bs.h + 16, bs.w, bs.h - 28);
-        // Treads
+      } else if (bs.type === 'halftrack') {
+        // Sd.Kfz. 251 Half-Track
+        ctx.fillStyle = '#4b5563'; ctx.strokeStyle = '#0b0b0c'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-58, -16); ctx.lineTo(-48, -42); ctx.lineTo(36, -42); ctx.lineTo(58, -28); ctx.lineTo(58, -16);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Rear track & front wheel
         ctx.fillStyle = '#18181b';
-        ctx.fillRect(-bs.w / 2 - 4, -18, bs.w + 8, 18);
-        ctx.strokeRect(-bs.w / 2 - 4, -18, bs.w + 8, 18);
-        // Full 360-degree rotating turret + barrel + muzzle brake + flash
-        const pivotY = -(bs.type === 'kingtiger' ? 48 : 38);
-        const bLen = bs.type === 'kingtiger' ? 68 : 54;
+        ctx.beginPath(); ctx.roundRect(-56, -18, 72, 18, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#52525b';
+        for (let i = -42; i <= 4; i += 15) {
+          ctx.beginPath(); ctx.arc(i, -9, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath(); ctx.arc(42, -11, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#71717a';
+        ctx.beginPath(); ctx.arc(42, -11, 5, 0, Math.PI * 2); ctx.fill();
+        // Turret MG
+        const pivotY = -42;
+        ctx.save(); ctx.translate(-8, pivotY); ctx.rotate(bs.turretAngle);
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(0 - bs.recoil, -3, 38, 6); ctx.strokeRect(0 - bs.recoil, -3, 38, 6);
+        if (bs.muzzle > 0) {
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.arc(42 - bs.recoil, 0, 8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      } else {
+        // Detailed Tiger I / King Tiger Heavy Tank
+        const isKT = bs.type === 'kingtiger';
+        const hw = bs.w / 2;
+        const hullCol = isKT ? '#5c5346' : '#64686b';
+        const hullDark = isKT ? '#443d33' : '#4a4e52';
+        const pivotY = -(isKT ? 50 : 42);
+        const bLen = isKT ? 74 : 58;
+
+        // Sloped armored hull
+        ctx.fillStyle = hullCol; ctx.strokeStyle = '#0b0b0c'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-hw + 4, -20);
+        ctx.lineTo(-hw + (isKT ? 16 : 6), -40);
+        ctx.lineTo(hw - (isKT ? 22 : 10), -40);
+        ctx.lineTo(hw, -20);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Side skirt / fender highlight
+        ctx.fillStyle = hullDark;
+        ctx.fillRect(-hw + 2, -23, bs.w - 4, 7);
+        ctx.strokeRect(-hw + 2, -23, bs.w - 4, 7);
+
+        // Balkenkreuz (German Cross) emblem
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(-4, -35, 10, 10);
+        ctx.fillStyle = '#0b0b0c';
+        ctx.fillRect(-2, -33, 6, 6);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, -35, 2, 10);
+        ctx.fillRect(-4, -31, 10, 2);
+
+        // Exhaust pipes on rear
+        ctx.fillStyle = '#27272a';
+        ctx.fillRect(hw - 10, -44, 6, 14);
+        ctx.strokeRect(hw - 10, -44, 6, 14);
+
+        // Treads & overlapping road wheels
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath(); ctx.roundRect(-hw - 2, -19, bs.w + 4, 19, 8); ctx.fill(); ctx.stroke();
+        const numWheels = isKT ? 7 : 6;
+        for (let i = 0; i < numWheels; i++) {
+          const wx = -hw + 14 + i * ((bs.w - 28) / (numWheels - 1));
+          ctx.fillStyle = '#3f3f46';
+          ctx.beginPath(); ctx.arc(wx, -9.5, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#71717a';
+          ctx.beginPath(); ctx.arc(wx, -9.5, 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Rotating 88mm cannon + muzzle brake + recoil + flash
         ctx.save();
         ctx.translate(0, pivotY);
         ctx.rotate(bs.turretAngle);
@@ -2587,17 +2664,28 @@
         ctx.fillRect(0 - bs.recoil, -5, bLen, 10);
         ctx.strokeRect(0 - bs.recoil, -5, bLen, 10);
         ctx.fillStyle = '#18181b';
-        ctx.fillRect(bLen - 6 - bs.recoil, -7, 8, 14);
-        ctx.strokeRect(bLen - 6 - bs.recoil, -7, 8, 14);
+        ctx.fillRect(bLen - 7 - bs.recoil, -8, 10, 16);
+        ctx.strokeRect(bLen - 7 - bs.recoil, -8, 10, 16);
         if (bs.muzzle > 0) {
           ctx.fillStyle = '#facc15';
-          ctx.beginPath(); ctx.arc(bLen + 6 - bs.recoil, 0, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(bLen + 8 - bs.recoil, 0, 14, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#fef9c3';
-          ctx.beginPath(); ctx.arc(bLen + 4 - bs.recoil, 0, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(bLen + 6 - bs.recoil, 0, 7, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
-        ctx.fillStyle = '#52525b';
-        ctx.beginPath(); ctx.roundRect(-26, pivotY - 14, 52, 26, 6); ctx.fill(); ctx.stroke();
+
+        // Heavy armored turret + commander cupola
+        ctx.fillStyle = hullCol;
+        ctx.beginPath();
+        if (isKT) {
+          ctx.moveTo(-36, pivotY + 12); ctx.lineTo(-26, pivotY - 14); ctx.lineTo(28, pivotY - 14); ctx.lineTo(38, pivotY + 12);
+        } else {
+          ctx.moveTo(-30, pivotY + 12); ctx.lineTo(-26, pivotY - 13); ctx.lineTo(26, pivotY - 13); ctx.lineTo(30, pivotY + 12);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Cupola
+        ctx.fillStyle = hullDark;
+        ctx.fillRect(6, pivotY - 21, 14, 8); ctx.strokeRect(6, pivotY - 21, 14, 8);
       }
       ctx.restore();
     }
@@ -2834,16 +2922,34 @@
       // Pickups
       for (const pk of state.pickups) if (!pk.taken) drawPickupIcon(pk);
 
-      // AA Gun (Sector 5)
-      if (state.aaGun) {
-        const aa = state.aaGun;
+      // Flak AA Guns (Sector 5)
+      for (const aa of state.aaGuns) {
         ctx.save(); ctx.translate(aa.x, aa.y);
+        // Sandbag ring base
+        ctx.fillStyle = '#a89167'; ctx.strokeStyle = '#0b0b0c'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(-34, -14, 68, 14, 6); ctx.fill(); ctx.stroke();
+        // Steel mount pedestal
         ctx.fillStyle = '#3f3f46'; ctx.strokeStyle = '#0b0b0c'; ctx.lineWidth = 3;
-        ctx.fillRect(-26, -24, 52, 24); ctx.strokeRect(-26, -24, 52, 24);
-        ctx.translate(0, -30); ctx.rotate(aa.angle);
+        ctx.fillRect(-24, -28, 48, 18); ctx.strokeRect(-24, -28, 48, 18);
+        // Gun shield
+        ctx.fillStyle = '#52525b';
+        ctx.fillRect(-10, -44, 10, 22); ctx.strokeRect(-10, -44, 10, 22);
+        // Twin Flak barrels
+        ctx.save();
+        ctx.translate(0, -34); ctx.rotate(aa.angle);
         ctx.fillStyle = '#18181b';
-        ctx.fillRect(-6 - aa.recoil, -7, 48, 5); ctx.strokeRect(-6 - aa.recoil, -7, 48, 5);
-        ctx.fillRect(-6 - aa.recoil, 2, 48, 5); ctx.strokeRect(-6 - aa.recoil, 2, 48, 5);
+        ctx.fillRect(-6 - aa.recoil, -7, 50, 5); ctx.strokeRect(-6 - aa.recoil, -7, 50, 5);
+        ctx.fillRect(-6 - aa.recoil, 2, 50, 5); ctx.strokeRect(-6 - aa.recoil, 2, 50, 5);
+        ctx.restore();
+        // Mount indicator when player is nearby
+        if (state.player && !state.player.mountedAA && Math.abs(state.player.x + state.player.w / 2 - aa.x) < 68) {
+          ctx.font = '900 10px "Arial Black", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#0b0b0c'; ctx.lineWidth = 3;
+          ctx.strokeText('JUMP / E TO MOUNT', 0, -56);
+          ctx.fillStyle = '#facc15';
+          ctx.fillText('JUMP / E TO MOUNT', 0, -56);
+        }
         ctx.restore();
       }
 
@@ -2866,17 +2972,45 @@
       for (const t of state.tanks) {
         if (!t.alive) continue;
         ctx.save(); ctx.translate(t.x, t.y);
-        ctx.fillStyle = '#52525b'; ctx.strokeStyle = '#0b0b0c'; ctx.lineWidth = 3;
-        ctx.fillRect(-50, -36, 100, 24); ctx.strokeRect(-50, -36, 100, 24);
-        ctx.fillStyle = '#18181b'; ctx.fillRect(-54, -14, 108, 14); ctx.strokeRect(-54, -14, 108, 14);
-        ctx.save(); ctx.translate(0, -36); ctx.rotate(t.turretAngle);
-        ctx.fillStyle = '#27272a'; ctx.fillRect(0 - t.recoil, -4, 52, 8); ctx.strokeRect(0 - t.recoil, -4, 52, 8);
-        ctx.fillStyle = '#18181b'; ctx.fillRect(46 - t.recoil, -6, 7, 12); ctx.strokeRect(46 - t.recoil, -6, 7, 12);
+        ctx.strokeStyle = '#0b0b0c'; ctx.lineWidth = 2.8;
+        // Hull
+        ctx.fillStyle = '#5b6166';
+        ctx.beginPath();
+        ctx.moveTo(-48, -16); ctx.lineTo(-42, -32); ctx.lineTo(42, -32); ctx.lineTo(50, -16);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Side skirt & Balkenkreuz
+        ctx.fillStyle = '#474c50';
+        ctx.fillRect(-46, -20, 92, 6); ctx.strokeRect(-46, -20, 92, 6);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(-4, -29, 8, 8);
+        ctx.fillStyle = '#0b0b0c';
+        ctx.fillRect(-2, -27, 4, 4);
+        // Tracks & road wheels
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath(); ctx.roundRect(-52, -16, 104, 16, 7); ctx.fill(); ctx.stroke();
+        for (let i = 0; i < 6; i++) {
+          const wx = -38 + i * 15;
+          ctx.fillStyle = '#3f3f46';
+          ctx.beginPath(); ctx.arc(wx, -8, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#71717a';
+          ctx.beginPath(); ctx.arc(wx, -8, 2, 0, Math.PI * 2); ctx.fill();
+        }
+        // Rotating 75mm cannon + muzzle brake
+        ctx.save(); ctx.translate(0, -38); ctx.rotate(t.turretAngle);
+        ctx.fillStyle = '#27272a';
+        ctx.fillRect(0 - t.recoil, -4, 52, 8); ctx.strokeRect(0 - t.recoil, -4, 52, 8);
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(46 - t.recoil, -6.5, 8, 13); ctx.strokeRect(46 - t.recoil, -6.5, 8, 13);
         if (t.muzzle > 0) {
           ctx.fillStyle = '#facc15';
-          ctx.beginPath(); ctx.arc(57 - t.recoil, 0, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(58 - t.recoil, 0, 10, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
+        // Turret + cupola
+        ctx.fillStyle = '#5b6166';
+        ctx.beginPath(); ctx.roundRect(-22, -48, 44, 18, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#3f3f46';
+        ctx.fillRect(4, -54, 12, 6); ctx.strokeRect(4, -54, 12, 6);
         ctx.restore();
       }
 
