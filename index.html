@@ -564,7 +564,7 @@
           BAD COMPANY GAMING COMMUNITY
         </div>
         <h1 class="title-logo">SKULLY<br>REVENGE</h1>
-        <p class="title-sub">Storm D-Day Beach, fight in sunken Trenches, level the Ruined Village, survive the Bocage Night Ambush, blast the Bf 109 from the Flak AA Gun, and crush enemy armor in the M4 Sherman!</p>
+        <p class="title-sub">Storm D-Day Beach, fight in sunken Trenches, climb the Ruined Village ledges to take out snipers, survive the Bocage Night Ambush, blast the Bf 109 from the Flak AA Gun, and crush enemy armor in the M4 Sherman!</p>
         <div class="best-tag">HIGH SCORE: <span id="title-best">0</span></div>
 
         <div class="deploy-row">
@@ -580,7 +580,7 @@
         </div>
 
         <div class="controls-hint">
-          <b>A/D</b> move / drive / aim • <b>W/Space/E</b> jump / mount AA or Tank • <b>S</b> duck / exit • <b>F/J/Click</b> fire • <b>G</b> frag • <b>R</b> reload • <b>Q/1–6</b> swap
+          <b>A/D</b> move / drive / aim • <b>W/Space/E</b> jump / mount AA or Tank • <b>S</b> duck / drop / exit • <b>F/J/Click</b> fire • <b>G</b> frag • <b>R</b> reload • <b>Q/1–6</b> swap
         </div>
       </div>
     </div>
@@ -920,7 +920,7 @@
     const SECTOR_META = {
       1: { title: 'SECTOR 1 — D-DAY BEACH', sub: 'CLEAR ALL MG42 NESTS & INFANTRY', len: 2400, par: 50 },
       2: { title: 'SECTOR 2 — TRENCH WARFARE', sub: 'USE TRENCHES FOR COVER • CLEAR ALL FOES', len: 2600, par: 60 },
-      3: { title: 'SECTOR 3 — RUINED VILLAGE', sub: 'WATCH FOR SNIPERS • DESTROY TIGER I', len: 2800, par: 70 },
+      3: { title: 'SECTOR 3 — RUINED VILLAGE', sub: 'CLIMB LEDGES TO SNIPERS • DESTROY TIGER I', len: 2800, par: 70 },
       4: { title: 'SECTOR 4 — BOCAGE NIGHT', sub: 'AVOID TRIPWIRE FLARES • DESTROY HALF-TRACK', len: 2800, par: 75 },
       5: { title: 'SECTOR 5 — MIDNIGHT AIRFIELD', sub: 'MOUNT AA GUN • SHOOT DOWN BF 109', len: 2500, par: 75 },
       6: { title: 'SECTOR 6 — ARMORED BREAKOUT', sub: 'DRIVE M4 SHERMAN • CRUSH KING TIGER', len: 3600, par: 110 }
@@ -956,6 +956,7 @@
       trenches: [],
       covers: [],
       buildings: [],
+      platforms: [],
       mines: [],
       tripwires: [],
       drums: [],
@@ -1079,6 +1080,7 @@
       state.trenches = [];
       state.covers = [];
       state.buildings = [];
+      state.platforms = [];
       state.mines = [];
       state.tripwires = [];
       state.drums = [];
@@ -1155,12 +1157,22 @@
         addPickup(860, 'bar');
         addPickup(1500, 'medkit');
       } else if (sec === 3) {
-        // Ruined Village: buildings, snipers, MG42s, Tiger I boss
+        // Ruined Village: buildings with climbable scaffolding/ledges to reach rooftops!
         state.buildings = [
           { x: 520, w: 180, h: 170 },
           { x: 1080, w: 210, h: 195 },
           { x: 1700, w: 190, h: 180 }
         ];
+        // One-way climbable wooden ledges/scaffolding + rooftops
+        state.buildings.forEach(b => {
+          // Rooftop platform
+          state.platforms.push({ x: b.x, y: by - b.h, w: b.w, kind: 'roof' });
+          // Two-step climbing ledges on the left side of each building
+          const step1Y = by - Math.round(b.h * 0.34);
+          const step2Y = by - Math.round(b.h * 0.68);
+          state.platforms.push({ x: b.x - 68, y: step1Y, w: 72, kind: 'ledge' });
+          state.platforms.push({ x: b.x - 10, y: step2Y, w: 76, kind: 'ledge' });
+        });
         [380, 840, 1420, 1980].forEach(cx => state.covers.push({ x: cx, w: 66, h: 38 }));
         addEnemy(610, 'sniper', by - 170);
         addEnemy(1185, 'sniper', by - 195);
@@ -1694,12 +1706,34 @@
             p.grounded = false;
           }
         }
+        const prevBottom = p.y + p.h;
         p.vy += 1180 * dt;
         p.y += p.vy * dt;
-        const gy = groundY(p.x + p.w / 2);
-        if (p.y + p.h >= gy) {
-          p.y = gy - p.h; p.vy = 0; p.grounded = true;
+        p.grounded = false;
+
+        // One-way platform & rooftop collision (Sector 3 climbing ledges!)
+        if (p.vy >= 0 && !keys.duck) {
+          const pxCenter = p.x + p.w / 2;
+          for (const pl of state.platforms) {
+            if (pxCenter >= pl.x - 10 && pxCenter <= pl.x + pl.w + 10) {
+              if (prevBottom <= pl.y + 12 && p.y + p.h >= pl.y) {
+                p.y = pl.y - p.h;
+                p.vy = 0;
+                p.grounded = true;
+                break;
+              }
+            }
+          }
         }
+
+        // Ground collision
+        if (!p.grounded) {
+          const gy = groundY(p.x + p.w / 2);
+          if (p.y + p.h >= gy) {
+            p.y = gy - p.h; p.vy = 0; p.grounded = true;
+          }
+        }
+
         // Cover check
         p.inCover = false;
         if (p.crouch) {
@@ -1715,6 +1749,32 @@
       }
 
       if (keys.fire) fireWeapon();
+
+      // Update thrown Grenades (physics, bouncing, fuse, explosion)
+      for (const g of state.grenades) {
+        g.life -= dt;
+        g.vy += 760 * dt;
+        g.x += g.vx * dt;
+        g.y += g.vy * dt;
+        const gy = groundY(g.x);
+        if (g.y + 6 >= gy) {
+          g.y = gy - 6;
+          g.vy *= -0.45;
+          g.vx *= 0.68;
+        }
+        // Also bounce off Sector 3 rooftops
+        for (const pl of state.platforms) {
+          if (g.vy > 0 && g.x >= pl.x && g.x <= pl.x + pl.w && g.y + 6 >= pl.y && g.y <= pl.y + 14) {
+            g.y = pl.y - 6;
+            g.vy *= -0.4;
+            g.vx *= 0.7;
+          }
+        }
+        if (g.life <= 0) {
+          triggerExplosion(g.x, g.y, 115, 130, true, 'FRAG OUT!');
+        }
+      }
+      state.grenades = state.grenades.filter(g => g.life > 0);
 
       // Camera integer-snapped to prevent Sector 2 trench screen tear
       const focusX = p.mountedTank && state.sherman ? state.sherman.x : p.x + p.w / 2;
@@ -1968,7 +2028,7 @@
         }
       }
 
-      // Player Bullets (strict alive && hp > 0 check, generous hitboxes)
+      // Player Bullets (strict alive && hp > 0 check, generous hitboxes, includes pillboxes!)
       for (const b of state.bullets) {
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
         if (b.rocket || b.shell) {
@@ -1985,6 +2045,20 @@
             if (b.rocket || b.shell) triggerExplosion(b.x, b.y, b.shell ? 105 : 95, b.dmg, true, 'BOOM!');
             else damageEnemy(e, b.dmg);
             break;
+          }
+        }
+        if (!hit) {
+          for (const bk of state.bunkers) {
+            if (!bk.alive || bk.hp <= 0) continue;
+            if (Math.abs(b.x - bk.x) < bk.w * 0.55 && b.y >= bk.y - bk.h - 6 && b.y <= bk.y + 6) {
+              hit = true;
+              if (b.rocket || b.shell) triggerExplosion(b.x, b.y, 100, b.dmg, true, 'BOOM!');
+              else {
+                bk.hp -= b.dmg;
+                if (bk.hp <= 0) { bk.alive = false; state.kills++; addScore(350); triggerExplosion(bk.x, bk.y - 24, 90, 40, true, 'KABOOM!'); }
+              }
+              break;
+            }
           }
         }
         if (!hit) {
@@ -2676,6 +2750,10 @@
         ctx.fillStyle = '#5c4b42'; ctx.strokeStyle = '#0b0b0c'; ctx.lineWidth = 3;
         ctx.fillRect(b.x, state.baseY - b.h, b.w, b.h);
         ctx.strokeRect(b.x, state.baseY - b.h, b.w, b.h);
+        // Rooftop parapet trim
+        ctx.fillStyle = '#78716c';
+        ctx.fillRect(b.x - 4, state.baseY - b.h, b.w + 8, 8);
+        ctx.strokeRect(b.x - 4, state.baseY - b.h, b.w + 8, 8);
         ctx.fillStyle = '#1c1917';
         for (let wy = state.baseY - b.h + 26; wy < state.baseY - 36; wy += 44) {
           for (let wx = b.x + 22; wx < b.x + b.w - 30; wx += 48) {
@@ -2683,6 +2761,25 @@
             ctx.strokeRect(wx, wy, 24, 28);
           }
         }
+      }
+
+      // Climbable wooden ledges/scaffolding (Sector 3)
+      for (const pl of state.platforms) {
+        if (pl.kind !== 'ledge') continue;
+        ctx.save();
+        // Diagonal timber support bracket
+        ctx.strokeStyle = '#0b0b0c'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(pl.x + pl.w - 8, pl.y + 8); ctx.lineTo(pl.x + pl.w - 8, pl.y + 28); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pl.x + 12, pl.y + 8); ctx.lineTo(pl.x + pl.w - 8, pl.y + 24); ctx.stroke();
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(pl.x + 12, pl.y + 8); ctx.lineTo(pl.x + pl.w - 8, pl.y + 24); ctx.stroke();
+        // Wooden plank deck
+        ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#0b0b0c'; ctx.lineWidth = 2.5;
+        ctx.fillRect(pl.x, pl.y, pl.w, 10);
+        ctx.strokeRect(pl.x, pl.y, pl.w, 10);
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fillRect(pl.x + 3, pl.y + 2, pl.w - 6, 3);
+        ctx.restore();
       }
 
       // Sandbag covers & Czech hedgehogs
@@ -2873,41 +2970,6 @@
           }
           ctx.restore();
         }
-        ctx.restore();
-      }
-
-      // Stukas
-      for (const s of state.stukas) {
-        if (!s.alive) continue;
-        ctx.save(); ctx.translate(s.x, s.y); ctx.scale(s.vx < 0 ? -1 : 1, 1);
-        ctx.fillStyle = '#3f3f46'; ctx.strokeStyle = '#0b0b0c'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(28, -8); ctx.lineTo(36, 0); ctx.lineTo(24, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.restore();
-      }
-
-      // Enemies & Sniper Lasers
-      for (const e of state.enemies) {
-        if (!e.alive) continue;
-        if (e.type === 'sniper' && isVisibleOnScreen(e.x, e.y, 120) && state.player) {
-          const tx = state.player.x + state.player.w / 2, ty = state.player.y + 24;
-          ctx.strokeStyle = e.lockTime > 0.65 ? '#facc15' : 'rgba(239, 68, 68, 0.72)';
-          ctx.lineWidth = e.lockTime > 0.65 ? 3 : 1.5;
-          ctx.beginPath(); ctx.moveTo(e.x, e.y - 34); ctx.lineTo(tx, ty); ctx.stroke();
-        }
-        ctx.save(); ctx.translate(e.x, e.y); ctx.scale(e.dir, 1);
-        ctx.strokeStyle = '#0b0b0c'; ctx.lineWidth = 2.6;
-        if (e.type === 'mg42') {
-          ctx.fillStyle = '#a89167';
-          ctx.beginPath(); ctx.roundRect(-24, -22, 48, 22, 6); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#18181b';
-          ctx.fillRect(4, -28, 28, 6); ctx.strokeRect(4, -28, 28, 6);
-        }
-        ctx.fillStyle = '#3f4448';
-        ctx.fillRect(-10, -40, 20, 26); ctx.strokeRect(-10, -40, 20, 26);
-        ctx.fillStyle = '#e5c1a1';
-        ctx.beginPath(); ctx.arc(0, -46, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#27272a';
-        ctx.beginPath(); ctx.arc(0, -48, 9, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.restore();
       }
 
